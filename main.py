@@ -61,6 +61,13 @@ def main():
     # character count is the line's character count.
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(text)
+    # Read-back verification: a partial or failed write must never
+    # pass silently -- the file on disk must be byte-identical to the
+    # line the gate will read.
+    with open(path, "rb") as f:
+        written = f.read()
+    if written != text.encode("utf-8"):
+        raise SystemExit("entry.txt does not match the line after writing")
     return 0
 
 
